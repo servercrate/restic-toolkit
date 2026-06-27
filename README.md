@@ -8,6 +8,7 @@ By [ServerCrate](https://servercrate.net) — zero-knowledge encrypted Restic ba
 
 - `scripts/sc-backup.sh` — opinionated backup wrapper with sane defaults (cache, exclude, hostname, tags)
 - `scripts/sc-restore.sh` — guided restore (snapshot picker, path picker, dry-run)
+- `scripts/sc-restore-drill.sh` — end-to-end restore proof (backup, wipe, `check --read-data`, restore, byte-compare)
 - `scripts/sc-verify.sh` — `check --read-data-subset` runner for periodic integrity verification
 - `scripts/sc-prune.sh` — retention policy applier (`forget --prune` with safe defaults)
 - `scripts/sc-init.sh` — repo bootstrap with passphrase prompt and verification
