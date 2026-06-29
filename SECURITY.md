@@ -5,7 +5,7 @@
 If you've found a security issue in `restic-toolkit`, please report it privately rather than opening a public issue.
 
 - Email: security@servercrate.net
-- PGP fingerprint: `AAB2 A06A E5F9 1879 B565 4584 C1B0 7D4D F41C B15F`
+- PGP fingerprint: `AAB2 A06A E5F9 187B 9565 4584 C1B0 7D4D F41C B15F`
 - Public key: https://servercrate.net/pgp/
 
 We acknowledge within 72 hours and aim to provide a fix or mitigation timeline within 7 days for valid reports.
