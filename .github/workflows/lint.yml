@@ -9,3 +9,31 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get install -y shellcheck
       - run: shellcheck --severity=warning scripts/*.sh
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image and run init, backup, restore, prune, verify and drill in it
+        run: |
+          set -euxo pipefail
+          sudo mkdir -p /srv/ci && echo hello | sudo tee /srv/ci/file.txt
+          openssl rand -base64 48 | sudo tee /etc/restic.pw >/dev/null
+          sudo chmod 600 /etc/restic.pw
+          cat > .env <<'EOF'
+          RESTIC_REPOSITORY=/var/cache/restic/ci-repo
+          RESTIC_PASSWORD_FILE=/etc/restic.pw
+          RESTIC_CACHE_DIR=/var/cache/restic/cache
+          BACKUP_PATHS=/host/srv/ci
+          BACKUP_HOST=ci
+          BACKUP_TAGS=auto
+          DRILL_CORPUS_MB=8
+          EOF
+          dc() { sudo docker compose -f docker/docker-compose.yml "$@"; }
+          dc build
+          run() { dc run --rm restic-backup "$@"; }
+          run scripts/sc-init.sh
+          run
+          run scripts/sc-restore-drill.sh
+          run -c 'scripts/sc-restore.sh latest /tmp/out && grep -qx hello /tmp/out/host/srv/ci/file.txt'
+          run scripts/sc-verify.sh
+          run scripts/sc-prune.sh
