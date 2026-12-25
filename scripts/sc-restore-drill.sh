@@ -39,9 +39,9 @@ for i in $(seq 1 2000); do
   printf 'restore drill sample file %05d\n' "$i" > "$SRC/text/f_${i}.txt"
   seq 1 40 >> "$SRC/text/f_${i}.txt"
 done
-head -c "$(( CORPUS_MB / 2 ))M" /dev/urandom > "$SRC/bin/blob_1.bin"
-head -c "$(( CORPUS_MB / 4 ))M" /dev/urandom > "$SRC/bin/blob_2.bin"
-head -c "$(( CORPUS_MB / 4 ))M" /dev/urandom > "$SRC/bin/blob_3.bin"
+head -c "$(( CORPUS_MB * 1048576 / 2 ))" /dev/urandom > "$SRC/bin/blob_1.bin"
+head -c "$(( CORPUS_MB * 1048576 / 4 ))" /dev/urandom > "$SRC/bin/blob_2.bin"
+head -c "$(( CORPUS_MB * 1048576 / 4 ))" /dev/urandom > "$SRC/bin/blob_3.bin"
 printf 'deeply nested payload\n' > "$SRC/nested/a/b/c/leaf.txt"
 
 echo "[*] Hashing the source"
