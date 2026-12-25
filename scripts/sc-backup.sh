@@ -15,7 +15,7 @@ for t in "${TAGS_ARR[@]}"; do TAG_ARGS+=(--tag "$t"); done
 
 # shellcheck disable=SC2086
 restic backup \
-  --host "$(hostname -f)" \
+  --host "${BACKUP_HOST:-$(hostname -f)}" \
   --verbose \
   "${EXCLUDE_ARGS[@]}" \
   "${TAG_ARGS[@]}" \

@@ -17,12 +17,10 @@ Most backup tooling reports storage, not recoverability. A storage meter tells y
 
 ## Usage
 
-Set the standard restic environment variables and run the script:
+Fill in `.env` in the repository root (see `templates/env.example`), then run:
 
 ```sh
-export RESTIC_REPOSITORY="rest:https://user:pass@host/repo"
-export RESTIC_PASSWORD="your-repository-password"
-./restore-drill.sh
+sudo ./scripts/sc-restore-drill.sh
 ```
 
 Run it on a machine that is not your storage host. Recovering onto a separate, clean system is the situation that matters.
@@ -33,8 +31,8 @@ The synthetic dataset is generated locally and deleted at the end of the run. Th
 
 | Variable | Default | Effect |
 | --- | --- | --- |
-| `CORPUS_MB` | `256` | Size of the synthetic dataset in MiB. |
-| `KEEP` | `0` | Set to `1` to keep the scratch directory after the run. |
+| `DRILL_CORPUS_MB` | `256` | Size of the synthetic dataset in MiB. |
+| `DRILL_KEEP` | `0` | Set to `1` to keep the scratch directory after the run. |
 
 ## What it does
 
@@ -45,30 +43,24 @@ The synthetic dataset is generated locally and deleted at the end of the run. Th
 5. Runs `restic check --read-data`, which reads and verifies every byte in the repository, not only the index.
 6. Restores the snapshot into a clean directory.
 7. Hashes the restored files and compares them against the source.
+8. Drops the snapshots of earlier drills, so only the newest one stays in the repository. With an append-only key, such as the backup key of a ServerCrate vault, the drill cannot do this: it says so, and each run leaves about `DRILL_CORPUS_MB` in the repository until you remove the old drill snapshots with your cleanup key.
 
 The script exits 0 on PASS and non-zero on FAIL, so you can run it from cron or CI and alert on failure.
 
 ## Example output
 
 ```
-restic restore drill
-started_utc:  2026-06-26T23:40:23Z
-host:         backup-verifier
-restic:       restic 0.14.0 compiled with go1.19.8 on linux/amd64
-corpus_size:  256 MiB (synthetic, disposable test data)
-------------------------------------------------------------
-[5] verify the repository (restic check --read-data)
+[*] Restore drill on a synthetic 256 MiB corpus (disposable test data)
+[*] Building synthetic dataset
+[*] Hashing the source
+[*] Backing up to the repository
+[*] Simulating data loss (deleting the source)
+[*] Verifying every byte in the repository (check --read-data)
 no errors were found
-check_result:  PASS
-------------------------------------------------------------
-[7] hash the restored files and compare
-byte_for_byte: IDENTICAL
-==========================================================
-DRILL RESULT: PASS
-source_manifest_sha256:   d31922b5e13e2003d1c2fa0f0431cdec06fb9111f7b082f5cb75c7ef4b8c5764
-restored_manifest_sha256: d31922b5e13e2003d1c2fa0f0431cdec06fb9111f7b082f5cb75c7ef4b8c5764
-finished_utc: 2026-06-26T23:42:50Z
-==========================================================
+[*] Restoring to a clean directory
+[*] Hashing the restored files and comparing
+[*] Dropping older drill snapshots
+[✓] PASS: restored byte-for-byte, manifest d31922b5e13e2003d1c2fa0f0431cdec06fb9111f7b082f5cb75c7ef4b8c5764
 ```
 
 The binary blobs are random, so the manifest hash differs on every run. What matters is that the source and restored hashes match each other. When they match, every restored file is identical to its original. A single flipped bit anywhere would change the hash and fail the drill.

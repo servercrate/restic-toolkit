@@ -1,20 +1,25 @@
 # Quick start
 
 ```bash
-git clone https://github.com/servercrate/restic-toolkit /opt/restic-toolkit
+sudo git clone https://github.com/servercrate/restic-toolkit /opt/restic-toolkit
 cd /opt/restic-toolkit
-cp templates/env.example .env
-$EDITOR .env
+sudo cp templates/env.example .env
+sudo chmod 600 .env
+sudo "${EDITOR:-nano}" .env
+```
 
+Save the file, then continue:
+
+```bash
 # Create a 256-bit passphrase
 openssl rand -base64 48 | sudo tee /etc/restic.pw > /dev/null
 sudo chmod 600 /etc/restic.pw
 
 # Initialize the repo (one-time)
-./scripts/sc-init.sh
+sudo ./scripts/sc-init.sh
 
 # First backup
-./scripts/sc-backup.sh
+sudo ./scripts/sc-backup.sh
 
 # Install the systemd timer so it runs nightly
 sudo cp systemd/restic-backup@.service /etc/systemd/system/

@@ -1,8 +1,12 @@
 services:
   restic-backup:
-    build: ..
-    env_file: ../.env
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
     volumes:
+      # The scripts read .env themselves. In .env, set BACKUP_HOST to a fixed name
+      # and prefix every path in BACKUP_PATHS with /host (for example /host/etc).
+      - ../.env:/opt/restic-toolkit/.env:ro
       - /etc/restic.pw:/etc/restic.pw:ro
       - /var/cache/restic:/var/cache/restic
       - /:/host:ro

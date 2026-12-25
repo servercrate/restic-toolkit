@@ -75,4 +75,10 @@ if [ "$SRC_HASH" != "$RES_HASH" ]; then
   exit 1
 fi
 
+# Every run uses a new scratch path, so a retention policy would keep each drill
+# snapshot forever. Keep only the newest one; the next prune frees the space.
+echo "[*] Dropping older drill snapshots"
+restic forget --tag "$TAG" --host "$TAG" --group-by host --keep-last 1 >/dev/null \
+  || echo "[!] could not drop older drill snapshots (append-only credentials?); remove them with your maintenance credentials" >&2
+
 echo "[✓] PASS: restored byte-for-byte, manifest $SRC_HASH"

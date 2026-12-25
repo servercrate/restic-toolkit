@@ -8,8 +8,9 @@ cd "$(dirname "$0")/.."
 # shellcheck disable=SC1091  # .env is gitignored, not analyzable
 set -a; . ./.env; set +a
 [ -n "${RESTIC_REPOSITORY:-}" ] || { echo "[!] RESTIC_REPOSITORY unset"; exit 1; }
-[ -f "${RESTIC_PASSWORD_FILE:-}" ] || { echo "[!] password file missing: $RESTIC_PASSWORD_FILE"; exit 1; }
-echo "[*] Initializing repo at $RESTIC_REPOSITORY"
+[ -f "${RESTIC_PASSWORD_FILE:-}" ] || { echo "[!] password file missing: ${RESTIC_PASSWORD_FILE:-RESTIC_PASSWORD_FILE unset}"; exit 1; }
+# the repository URL can carry a token: never print it
+echo "[*] Initializing repo at $(printf '%s' "$RESTIC_REPOSITORY" | sed -E 's#://[^/@]*@#://***@#')"
 restic init
 restic cat config
 echo "[✓] repo initialized"
